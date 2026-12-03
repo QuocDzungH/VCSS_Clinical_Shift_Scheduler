@@ -1,0 +1,237 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Xếp lịch trực</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../shared/app-ui.css">
+<link rel="stylesheet" href="../shared/roster_grid.css">
+<link rel="stylesheet" href="../shared/base.css">
+<style>
+/* Bảng màu lấy từ CSS của vinmec.com: --menu-blue #0076c0, --blue-start #008ca8, --blue-end #0068ab, --green #51be9d, nền #f3f7fb */
+:root{
+  --font:Inter,system-ui,"Segoe UI",Roboto,sans-serif;
+  --page:#F3F7FB; --surface:#FFFFFF; --ink:#333333; --ink2:#4D4C4C; --ink3:#6B6B6B; --line:#DEE2E6; --soft:#F5F7F9;
+  --pri:#0076C0; --pri-d:#0068AB; --pri-50:#E5F1F9; --on-pri:#fff; --teal:#008CA8; --green:#51BE9D;
+  --ok:#1E7F63; --ok-50:#E5F5EF; --warn:#B26A00; --warn-50:#FFF3DC; --bad:#C62828; --bad-50:#FDECEC; --info:#0076C0; --info-50:#E9F3FA;
+  --r:12px; --r-sm:8px; --grad:linear-gradient(160deg,#008CA8 0%,#0068AB 100%);
+}
+body{font-size:14.5px}
+/* ---------- Khung: thanh biểu tượng ---------- */
+.app{display:grid;grid-template-columns:92px minmax(0,1fr);min-height:100vh}
+.app > div{min-width:0}
+.rail{background:var(--grad);color:#E3F2FA;display:flex;flex-direction:column;padding:12px 8px;gap:2px;position:sticky;top:0;height:100vh;overflow-y:auto;scrollbar-width:none}
+.rail .logo{display:grid;place-items:center;height:52px;margin-bottom:6px}
+.rail a{display:flex;flex-direction:column;align-items:center;gap:4px;padding:9px 4px;border-radius:10px;color:inherit;text-decoration:none;font-size:11px;text-align:center;line-height:1.2;position:relative;cursor:pointer}
+.rail a:hover{background:rgba(255,255,255,.12);color:#fff}
+.rail a[aria-current=page]{background:#fff;color:var(--pri-d);font-weight:600}
+.rail .n{position:absolute;top:4px;right:12px;background:var(--green);color:#063B2E;font-weight:700;font-size:10px;border-radius:999px;min-width:17px;height:17px;display:grid;place-items:center;padding:0 4px}
+.rail hr{border:0;border-top:1px solid rgba(255,255,255,.22);margin:6px 10px}
+.rail .grow{flex:1}
+.head{display:flex;align-items:center;gap:16px;padding:10px 28px;background:var(--surface);border-bottom:1px solid var(--line);position:sticky;top:0;z-index:20;min-height:64px;flex-wrap:wrap}
+.crumb{font-size:13px;color:var(--ink3);line-height:1.4}
+.crumb b{color:var(--ink);font-weight:600;font-size:14px;display:block}
+.head .btn{min-height:34px;font-size:13px;padding:0 12px}
+.who{margin-left:auto;display:flex;align-items:center;gap:10px;font-size:13px;text-align:right}
+.who small{display:block;color:var(--ink3);font-size:11.5px}
+.who .av{width:36px;height:36px;border-radius:50%;background:var(--pri-50);color:var(--pri-d);display:grid;place-items:center;font-weight:700;flex:none}
+.content{padding:24px 28px 56px;max-width:1500px}
+.box,.exp,.card{box-shadow:0 1px 2px rgba(16,40,70,.05)}
+.btn.pri{background:var(--pri)}
+@media (max-width:760px){
+  .app{grid-template-columns:minmax(0,1fr)}
+  .rail{position:fixed;bottom:0;top:auto;left:0;right:0;height:auto;flex-direction:row;overflow-x:auto;padding:6px;z-index:40}
+  .rail .logo,.rail hr,.rail .grow{display:none}
+  .rail a{min-width:74px}
+  .content{padding:16px 14px 110px}
+  .head{padding:10px 14px}
+  .who small{display:none}
+}
+/* ---------- Đăng nhập ---------- */
+.lg{min-height:100vh;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.15fr)}
+.lg .side{background:var(--grad);color:#fff;padding:48px;display:flex;flex-direction:column;justify-content:space-between;gap:28px}
+.lg .side h1{font-size:34px;font-weight:700;letter-spacing:-.02em;max-width:16ch;line-height:1.2}
+.lg .side p{opacity:.9;max-width:44ch}
+.lg .side ol{margin:0;padding:0;list-style:none;display:grid;gap:10px;counter-reset:s}
+.lg .side li{display:flex;gap:12px;align-items:center;font-size:14px;background:rgba(255,255,255,.1);border-radius:10px;padding:10px 14px}
+.lg .side li::before{counter-increment:s;content:counter(s);width:26px;height:26px;border-radius:50%;background:#fff;color:var(--pri-d);display:grid;place-items:center;font-weight:700;font-size:13px;flex:none}
+.lg .main{padding:48px 32px;display:flex;justify-content:center;overflow:auto}
+.lg .main > div{width:100%;max-width:560px}
+.lg h2{font-size:24px;font-weight:700;margin-bottom:4px}
+.lg .demo{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:20px}
+.lg .demo > div{background:var(--surface);border:1px solid var(--line);border-radius:var(--r);padding:16px}
+.lg .demo .full{grid-column:1/-1;background:transparent;border:0;padding:0}
+@media (max-width:900px){.lg{grid-template-columns:1fr}.lg .side{padding:32px 24px}.lg .demo{grid-template-columns:1fr}}
+/* ---------- Hộp việc ---------- */
+.inbox{display:grid;grid-template-columns:minmax(280px,380px) minmax(0,1fr);border:1px solid var(--line);border-radius:var(--r);background:var(--surface);margin-bottom:28px;overflow:hidden}
+.inbox .list{border-right:1px solid var(--line);overflow:auto;max-height:620px}
+.inbox .list h3{font-size:12px;font-weight:600;color:var(--ink3);padding:12px 16px 4px;margin:0;background:var(--soft)}
+.item{display:grid;grid-template-columns:10px 1fr auto;gap:10px;width:100%;text-align:left;border:0;border-bottom:1px solid var(--line);background:none;padding:12px 16px;cursor:pointer;align-items:start}
+.item:hover{background:var(--soft)}
+.item[aria-selected=true]{background:var(--pri-50);box-shadow:inset 3px 0 0 var(--pri)}
+.item .dot{width:8px;height:8px;border-radius:50%;margin-top:6px}
+.dot.bad{background:var(--bad)}.dot.wait{background:#F0A020}.dot.info{background:var(--teal)}
+.item b{display:block;font-weight:600}
+.item span{font-size:13px;color:var(--ink2)}
+.item time{font-size:12px;color:var(--ink3);white-space:nowrap}
+.detail{padding:22px 26px;min-width:0}
+.detail h2{font-size:19px;font-weight:700;margin-bottom:8px}
+.kv{display:grid;grid-template-columns:150px 1fr;gap:8px 16px;margin:14px 0 18px;font-size:14px}
+.kv dt{color:var(--ink3)}
+.kv dd{margin:0}
+@media (max-width:900px){.inbox{grid-template-columns:minmax(0,1fr)}.inbox .list{border-right:0;border-bottom:1px solid var(--line);max-height:300px}.kv{grid-template-columns:1fr}}
+/* ---------- Lịch của tôi: danh sách theo ngày ---------- */
+.agenda{background:var(--surface);border:1px solid var(--line);border-radius:var(--r);margin-bottom:28px;overflow:hidden}
+.agenda h3{font-size:12px;font-weight:600;color:var(--ink3);padding:10px 16px;background:var(--soft);border-bottom:1px solid var(--line);margin:0}
+.ag{display:grid;grid-template-columns:110px 48px 1fr auto;gap:12px;align-items:center;padding:9px 16px;border-bottom:1px solid var(--line)}
+.ag:last-child{border-bottom:0}
+.ag.today{background:var(--pri-50)}
+.ag .dt{font-weight:600}
+.ag .dt small{display:block;font-weight:400;color:var(--ink3);font-size:12px}
+.ag .t small{color:var(--ink3);margin-left:6px}
+.ag.rest .t{color:var(--ink3)}
+@media (max-width:600px){.ag{grid-template-columns:70px 40px 1fr auto;gap:8px;padding:9px 12px}.ag .t small{display:block;margin:0}}
+</style>
+</head>
+<body>
+<div id="root"></div>
+<script src="../shared/sc04-data.js"></script>
+<script src="../shared/roster_grid.js"></script>
+<script src="../shared/core.js"></script>
+<script src="../shared/screens.js"></script>
+<script>
+const S = SC04, X = SCREENS, root = document.getElementById("root");
+const P = {
+  inbox: '<path d="M3 13l3-8h12l3 8v6H3z"/><path d="M3 13h5l1 3h6l1-3h5"/>', table: '<rect x="3" y="4" width="18" height="16" rx="1"/><path d="M3 9h18M3 14h18M9 4v16M15 4v16"/>',
+  edit: '<path d="M4 20h4L19 9l-4-4L4 16z"/><path d="M13 7l4 4"/>', send: '<path d="M21 3 10 14M21 3l-7 18-4-7-7-4z"/>', clock: '<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>',
+  users: '<circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c.8-3.5 3.3-5.5 6.5-5.5s5.7 2 6.5 5.5"/><path d="M16 4.5a3.5 3.5 0 0 1 0 7M18 14.8c1.8.8 3 2.6 3.5 5.2"/>',
+  file: '<path d="M6 3h8l5 5v13H6z"/><path d="M14 3v5h5M9 13l3 3 3-3M12 16V10"/>', sliders: '<path d="M4 6h10M18 6h2M4 12h4M12 12h8M4 18h12"/><circle cx="16" cy="6" r="2"/><circle cx="10" cy="12" r="2"/><circle cx="18" cy="18" r="2"/>',
+  cal: '<rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/>', home: '<path d="M3 11l9-7 9 7v9H3z"/><path d="M9 20v-6h6v6"/>',
+  key: '<circle cx="8" cy="15" r="4"/><path d="M11 12l9-9M17 6l3 3M15 8l2 2"/>', db: '<ellipse cx="12" cy="5" rx="8" ry="3"/><path d="M4 5v14c0 1.7 3.6 3 8 3s8-1.3 8-3V5M4 12c0 1.7 3.6 3 8 3s8-1.3 8-3"/>',
+  user: '<circle cx="12" cy="8" r="4"/><path d="M4 21c1.5-4 4.5-6 8-6s6.5 2 8 6"/>', out: '<path d="M9 21H4V3h5M16 17l5-5-5-5M21 12H9"/>', swap: '<path d="M7 4 3 8l4 4M3 8h14M17 20l4-4-4-4M21 16H7"/>',
+};
+const ic = (n, s = 20) => `<svg width="${s}" height="${s}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${P[n]}</svg>`;
+const ICON = { "ky-lich": "inbox", "xep-lich": "table", "sau-chot": "edit", nghi: "send", "gio-thua": "clock", "nhan-su": "users", excel: "file", "dieu-kien": "sliders",
+  "lich-cua-toi": "cal", "yeu-cau": "swap", "lich-ca-khoa": "table", "gio-cua-toi": "clock", khoa: "home", "tai-khoan": "users", "gan-vai-tro": "key", "du-lieu": "db", toi: "user" };
+const SHORT = { "ky-lich": "Việc và kỳ lịch", "xep-lich": "Xếp / sửa lịch", "sau-chot": "Sau chốt", nghi: "Nghỉ chờ duyệt", "gio-thua": "Giờ thừa", "nhan-su": "Nhân sự", excel: "Excel", "dieu-kien": "Điều kiện",
+  "lich-cua-toi": "Lịch của tôi", "yeu-cau": "Yêu cầu", "lich-ca-khoa": "Cả khoa", "gio-cua-toi": "Giờ, phép", khoa: "Các khoa", "tai-khoan": "Tài khoản", "gan-vai-tro": "Vai trò", "du-lieu": "Sao lưu", toi: "Tôi" };
+const logo = `<svg width="34" height="34" viewBox="0 0 34 34" aria-hidden="true"><rect width="34" height="34" rx="9" fill="#fff"/><path d="M9 12h16M9 17h16M9 22h16M14 8v18" stroke="#0076C0" stroke-width="1.8"/><circle cx="25" cy="24" r="5" fill="#51BE9D"/></svg>`;
+
+function login() {
+  const d = X.loginDemo();
+  root.innerHTML = `<div class="lg"><section class="side"><div style="display:flex;gap:10px;align-items:center;font-weight:700">${logo} Xếp lịch trực</div>
+      <div><h1>Một nơi cho mọi việc của lịch trực.</h1><p>Lỗi lịch, yêu cầu nghỉ, đổi ca gom vào một danh sách. Bảng lịch vẫn giống file Excel khoa đang dùng.</p></div>
+      <ol><li>Tạo kỳ, cho máy xếp phần trống</li><li>Sửa trên bảng như Excel, máy kiểm tra quy tắc</li><li>Chốt lịch, duyệt nghỉ và đổi ca sau chốt</li></ol></section>
+    <section class="main"><div><h2>Đăng nhập</h2><p class="sub">Đăng nhập để xem và xếp lịch của khoa.</p>${X.loginNote()}${X.loginForm()}
+      <h2 style="font-size:18px;margin-top:28px">Dùng thử bản demo</h2><p class="cap">Chọn vai trò để vào nhanh, không cần gõ mật khẩu.</p>
+      <div class="demo"><div>${d.xep}</div><div>${d.nv}</div><div class="full">${d.admin}${d.more}</div></div></div></section></div>`;
+  X.bindLogin(root);
+}
+
+function head(role, page) {
+  const a = APP.acc(APP.state.user);
+  let crumb = "<b>Chọn khoa</b>";
+  if (role === "admin") crumb = `<b>${APP.title(role, page)}</b>Quản trị hệ thống`;
+  else if (role) {
+    const info = X.sideInfo(role);
+    crumb = `<b>${APP.title(role, page)}</b>${X.esc(info.lines[0])}<br>${X.esc(info.lines[1])}`
+      + (info.switchLich || info.switchKhoa ? `<span class="row-acts" style="margin:6px 0 0">${info.switchLich ? `<button class="btn" data-sw="lich">Đổi lịch</button>` : ""}${info.switchKhoa ? `<button class="btn" data-sw="khoa">Đổi khoa</button>` : ""}</span>` : "");
+  }
+  const ini = a.display.replace(/\(.*\)/, "").trim().split(/\s+/).slice(-2).map(w => w[0]).join("").toUpperCase();
+  return `<header class="head"><div class="crumb">${crumb}</div><div class="who"><div>${X.esc(a.display)}<small>${a.user} · phiên hết hạn lúc ${APP.state.expires}</small></div><span class="av" aria-hidden="true">${ini}</span></div></header>`;
+}
+function choose() {
+  root.innerHTML = `<div class="app" style="grid-template-columns:minmax(0,1fr)"><div>${head(null)}<main class="content">${X.chooseHtml()}</main></div></div>`;
+  X.after("chon-khoa", root);
+}
+
+/* ---------- Hộp việc: dữ liệu thật của khoa ---------- */
+function inboxItems() {
+  const items = [], dr = S.periods.find(p => !p.locked), it = dr && S.P[dr.id];
+  if (it) items.push({ tone: "bad", group: "Lịch", title: `${dr.label}: ${it.checks.errors.length} lỗi quy tắc bắt buộc`, sub: it.info.solve_sec ? "Sửa trên bảng rồi chốt" : "Máy chưa xếp, bấm Xếp lịch giúp tôi", time: "Nháp", kind: "draft", dr, it });
+  S.leaves_pending.forEach(l => items.push({ tone: "wait", group: "Chờ bạn duyệt", title: `${l.staff} xin ${l.code === "NB" ? "nghỉ bù" : l.code === "P" ? "nghỉ phép" : "nghỉ " + l.code}`, sub: l.range, time: "Gửi " + l.created, kind: "leave", l }));
+  (S.adjust ? S.adjust.swaps : []).forEach(s => items.push({ tone: "wait", group: "Chờ bạn duyệt", title: `${s.from} đổi ca với ${s.to}`, sub: `Ca ${s.give}` + (s.take ? `, trả lại ${s.take}` : ", không trả ca"), time: "Gửi " + s.created, kind: "swap", s }));
+  (S.adjust ? S.adjust.vacancies : []).forEach(v => items.push({ tone: "info", group: "Sau chốt", title: "Ca trống do nghỉ đã duyệt", sub: v.head, time: "", kind: "vac", v }));
+  return items;
+}
+function detail(x) {
+  if (x.kind === "draft") {
+    const bad = x.it.checks.rules.filter(r => r.state === "bad");
+    return `<h2>${x.title}</h2><p class="sub">${x.dr.range}. Máy kiểm tra theo bộ quy tắc của khoa; còn lỗi thì vẫn chốt được nhưng phải xác nhận.</p>
+      <dl class="kv">${bad.map(r => `<dt>${r.k} · ${X.esc(r.result)}</dt><dd>${X.esc(r.text)}</dd>`).join("")}</dl>
+      <div class="row-acts">${X.btn("Mở bảng lịch", { pri: true, act: "open:" + x.dr.id })}</div>`;
+  }
+  if (x.kind === "leave") {
+    const l = x.l;
+    return `<h2>${x.title}</h2><dl class="kv"><dt>Ngày</dt><dd>${l.range}${l.late ? " " + X.pill("Gửi muộn", "late") : ""}</dd><dt>Lý do</dt><dd>${X.esc(l.reason)}</dd><dt>Kỳ</dt><dd>${l.period}</dd><dt>Gửi</dt><dd>${l.created}</dd>${l.affected ? `<dt>Ca bị ảnh hưởng</dt><dd>${l.affected}</dd>` : ""}</dl>
+      ${l.warnings.map(w => X.alert("warn", X.md(w))).join("")}${X.field(`Ghi chú cho ${l.staff} (không bắt buộc)`, X.inp())}
+      <div class="row-acts">${X.btn("Duyệt", { pri: true, toast: `Bản xem thử: app thật duyệt nghỉ của ${l.staff} và báo cho ${l.staff}.` })}${X.btn("Từ chối", { toast: `Bản xem thử: app thật từ chối và báo cho ${l.staff}.` })}${X.btn("Mở trang Yêu cầu nghỉ", { ghost: true, go: "#/xep/nghi" })}</div>`;
+  }
+  if (x.kind === "swap") {
+    const s = x.s;
+    return `<h2>${x.title}</h2><dl class="kv"><dt>Lý do</dt><dd>${X.esc(s.reason)}</dd><dt>Tình trạng</dt><dd>${s.to} đã đồng ý, chờ bạn duyệt</dd>${s.tier ? `<dt>Cọc</dt><dd>${s.tier}</dd>` : ""}</dl>
+      <p><b>Xem trước: ${s.n} ô thay đổi</b></p>${s.diff}${s.new_errors.length ? X.alert("err", `Tạo ${s.new_errors.length} lỗi quy tắc bắt buộc mới`) : X.alert("ok", "Không có lỗi quy tắc bắt buộc mới.")}
+      <div class="row-acts">${X.btn("Duyệt và áp dụng", { pri: true })}${X.btn("Từ chối")}${X.btn("Mở Điều chỉnh sau chốt", { ghost: true, go: "#/xep/sau-chot" })}</div>`;
+  }
+  const v = x.v;
+  return `<h2>${x.title}</h2><p>${X.esc(v.head)}</p>${v.cands.length ? X.field("Người thay (máy gợi ý sẵn người phù hợp nhất)", X.sel(v.cands)) + v.diff : X.alert("err", "Không còn ai rảnh để thay ca này.")}
+    <div class="row-acts">${X.btn("Áp dụng", { pri: true })}${X.btn("Mở Điều chỉnh sau chốt", { ghost: true, go: "#/xep/sau-chot" })}</div>`;
+}
+let pick = 0;
+function heroXep() {
+  if (APP.state.dept !== S.dept) return "";
+  const items = inboxItems();
+  if (!items.length) return "";
+  pick = Math.min(pick, items.length - 1);
+  let last = "";
+  const list = items.map((x, k) => (x.group !== last ? `<h3>${(last = x.group)}</h3>` : "") + `<button class="item" role="option" aria-selected="${k === pick}" data-item="${k}"><span class="dot ${x.tone}"></span><span><b>${X.esc(x.title)}</b><span>${X.esc(x.sub)}</span></span><time>${x.time}</time></button>`).join("");
+  return `<div class="ph"><div><h1>Việc cần làm</h1><p class="lead">${items.length} việc của lịch ${APP.dept(S.dept).cd_label} ${APP.dept(S.dept).khoa}. Bấm một việc để xem chi tiết và xử lý ngay.</p></div></div>
+    <div class="inbox"><div class="list" role="listbox" aria-label="Việc cần làm">${list}</div><div class="detail" id="detail">${detail(items[pick])}</div></div>`;
+}
+function heroNv() {
+  const v = S.staff_views[APP.state.user];
+  if (!v) return "";
+  const days = v.periods[S.view_period].days, ti = days.findIndex(d => d.d === S.today_label);
+  if (ti < 0) return "";
+  let h = "";
+  days.slice(ti, ti + 14).forEach((d, k) => {
+    if (k === 0) h += `<h3>14 ngày tới</h3>`;
+    const work = ["D", "N", "AD", "CN", "1/2", "16"].includes(d.c), [wd, dm] = d.d.split(" ");
+    h += `<div class="ag ${k === 0 ? "today" : ""} ${work ? "" : "rest"}"><div class="dt">${dm}<small>${k === 0 ? "Hôm nay" : wd}</small></div>${X.chip(d.c)}<div class="t">${X.esc(d.label)}<small>${S.time[d.c] || ""}</small></div>${["D", "N"].includes(d.c) && k > 0 ? X.btn("Đổi ca", { sm: true, go: "#/nv/yeu-cau" }) : "<span></span>"}</div>`;
+  });
+  return `<div class="ph"><div><h1>Ca của tôi</h1><p class="lead">${v.code}, lịch đã chốt. Mã ca giống bảng Excel của khoa.</p></div><div class="acts">${X.btn("Xin nghỉ", { pri: true, go: "#/nv/yeu-cau" })}</div></div><div class="agenda">${h}</div>`;
+}
+
+function shell(role, page) {
+  const items = APP.nav(role).flatMap((g, k) => (k ? [null] : []).concat(g.items));
+  const rail = items.filter(x => x === null || x[0] !== "toi").map(x => x === null ? "" : `<a href="#/${role}/${x[0]}" ${x[0] === page ? 'aria-current="page"' : ""} title="${x[1]}">${ic(ICON[x[0]])}<span>${SHORT[x[0]]}</span>${x[2] ? `<span class="n">${x[2]}</span>` : ""}</a>`).join("");
+  let body = X.SC[page] ? X.SC[page]() : "<h1>Không tìm thấy màn này</h1>";
+  if (page === "ky-lich") body = heroXep() + body;
+  if (page === "lich-cua-toi") body = heroNv() + body;
+  root.innerHTML = `<div class="app"><nav class="rail" aria-label="Điều hướng"><div class="logo">${logo}</div>${rail}<span class="grow"></span><hr>
+      <a href="#/${role}/toi" ${page === "toi" ? 'aria-current="page"' : ""}>${ic("user")}<span>Tài khoản</span></a><a data-logout href="#/dang-nhap">${ic("out")}<span>Đăng xuất</span></a></nav>
+    <div>${head(role, page)}<main class="content">${role !== "admin" ? X.rulesetBanner() : ""}${body}</main></div></div>`;
+  root.querySelectorAll("[data-sw]").forEach(b => b.onclick = () => {
+    const k = APP.dept(APP.state.dept).khoa;
+    APP.state.dept = null; APP.state.khoa = b.dataset.sw === "lich" ? k : null; APP.save(); location.hash = "#/chon-khoa";
+  });
+  const box = root.querySelector(".inbox");
+  if (box) {
+    const items2 = inboxItems();
+    box.querySelectorAll("[data-item]").forEach(b => b.onclick = () => {
+      pick = +b.dataset.item;
+      box.querySelectorAll("[data-item]").forEach(x => x.setAttribute("aria-selected", x === b));
+      box.querySelector("#detail").innerHTML = detail(items2[pick]);
+      X.after(page, box.querySelector("#detail"));
+    });
+  }
+  X.after(page, root);
+}
+
+APP.start(({ role, page }) => page === "dang-nhap" ? login() : page === "chon-khoa" ? choose() : shell(role, page));
+</script>
+</body>
+</html>

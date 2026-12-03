@@ -1,0 +1,203 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Xếp lịch trực</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Lexend:wght@300;400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../shared/app-ui.css">
+<link rel="stylesheet" href="../shared/roster_grid.css">
+<link rel="stylesheet" href="../shared/base.css">
+<style>
+:root{
+  --font:Lexend,system-ui,sans-serif;
+  --page:#F3F4F9; --surface:#FFFFFF; --ink:#1C1F33; --ink2:#50566E; --ink3:#767C92; --line:#DCDFEA; --soft:#F7F8FC;
+  --pri:#252C63; --pri-d:#1A1F4A; --pri-50:#E7E9F6; --on-pri:#fff; --day:#F2B636; --day-50:#FDF3D7; --call:#3BA3C7;
+  --ok:#2E7D4F; --ok-50:#E2F2E8; --warn:#B07A00; --warn-50:#FDF0D3; --bad:#C0362C; --bad-50:#FBE8E6; --info:#252C63; --info-50:#EEF0F8;
+  --r:14px; --r-sm:10px; --r-btn:999px; --focus:#F2B636;
+}
+body{font-weight:400}
+.content h2,.ph h1,.card h2{font-weight:600}
+/* ---------- Khung: thanh trên + tab ngang ---------- */
+.bar{background:var(--pri);color:#fff}
+.bar-in{max-width:1400px;margin:0 auto;display:flex;align-items:center;gap:14px;padding:12px 24px;flex-wrap:wrap}
+.brand{display:flex;align-items:center;gap:10px;font-weight:600;font-size:17px}
+.unit{display:inline-flex;flex-direction:column;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;border:1px solid rgba(255,255,255,.25);background:rgba(255,255,255,.08);border-radius:12px;padding:6px 14px;font-size:12.5px;line-height:1.35;max-width:520px}
+.unit b{font-weight:500;font-size:14px}
+.unit span{opacity:.78}
+.bar .btn{min-height:36px;padding:0 14px;font-size:13px;background:transparent;color:#fff;border-color:rgba(255,255,255,.35)}
+.bar .btn:hover:not([disabled]){background:rgba(255,255,255,.12);color:#fff;border-color:#fff}
+.grow{flex:1}
+.user{display:flex;align-items:center;gap:10px;font-size:13.5px}
+.user small{display:block;opacity:.7;font-size:11.5px}
+.tabs-top{background:var(--surface);border-bottom:1px solid var(--line);position:sticky;top:0;z-index:20}
+.tabs-top nav{max-width:1400px;margin:0 auto;display:flex;gap:2px;padding:0 16px;overflow-x:auto;scrollbar-width:none}
+.tabs-top a{display:flex;align-items:center;gap:8px;padding:14px 10px 11px;color:var(--ink2);text-decoration:none;white-space:nowrap;border-bottom:3px solid transparent;font-weight:500}
+.tabs-top a:hover{color:var(--ink)}
+.tabs-top a[aria-current=page]{color:var(--pri);border-bottom-color:var(--day)}
+.tabs-top .n{font-size:12px;background:var(--day);color:var(--pri-d);border-radius:999px;padding:0 7px;line-height:19px;font-weight:600}
+.tabs-top .sep{width:1px;background:var(--line);margin:12px 6px;flex:none}
+.content{max-width:1400px;margin:0 auto;padding:28px 24px 56px}
+.box,.exp,.card,.sc-kpi{border-color:transparent;box-shadow:0 1px 0 var(--line)}
+.tabs{display:inline-flex;gap:4px;background:var(--soft);border:0;border-radius:999px;padding:4px;margin:0 0 18px;max-width:100%}
+.tabs [role=tab]{border:0;padding:8px 16px;border-radius:999px}
+.tabs [role=tab][aria-selected=true]{background:var(--pri);color:#fff}
+@media (max-width:760px){.bar-in{padding:10px 14px}.unit{display:none}.content{padding:20px 14px 48px}}
+/* ---------- Đăng nhập ---------- */
+.lg-top{background:var(--pri);color:#fff;padding:28px 24px 130px}
+.lg-top .in{max-width:1120px;margin:0 auto}
+.lg-top h1{font-size:40px;letter-spacing:-.02em;margin:40px 0 10px;max-width:18ch;font-weight:500}
+.lg-top p{max-width:54ch;opacity:.85;font-weight:300;margin:0}
+.ribbon{margin-top:36px}
+.rb{display:grid;grid-template-columns:7.5fr 12fr 4.5fr;height:44px;border-radius:12px;overflow:hidden}
+.rb div{display:flex;align-items:center;padding:0 14px;font-size:14px;font-weight:500}
+.rb .n1,.rb .n2{background:var(--pri-d);color:#C7CBEF}
+.rb .d{background:var(--day);color:var(--pri-d)}
+.rb-ax{display:grid;grid-template-columns:7.5fr 12fr 4.5fr;font-size:12px;opacity:.75;margin-top:6px}
+.rb-ax span:nth-child(n+2){border-left:1px solid rgba(255,255,255,.4);padding-left:6px}
+.lg-card{max-width:1120px;margin:-92px auto 48px;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.25fr);background:var(--surface);border-radius:18px;box-shadow:0 20px 50px rgba(28,31,51,.14);overflow:hidden}
+.lg-card > div{padding:32px}
+.lg-card .roles{background:var(--soft)}
+.lg-card h2{font-size:22px;margin-bottom:4px;font-weight:600}
+.lg-card h3{font-size:16px;font-weight:600}
+.lg-card .rtile{background:#fff;border-radius:14px;padding:16px;margin-bottom:12px;box-shadow:0 1px 0 var(--line)}
+@media (max-width:860px){.lg-card{grid-template-columns:1fr;margin:-92px 14px 32px}.lg-top h1{font-size:30px}.rb div{font-size:12px;padding:0 8px}}
+/* ---------- Hôm nay ai trực ---------- */
+.duty{display:grid;grid-template-columns:1fr 1fr;border-radius:18px;overflow:hidden;margin-bottom:16px}
+.duty section{padding:22px 24px}
+.duty .d{background:var(--day-50)}
+.duty .n{background:var(--pri);color:#fff}
+.duty h2{font-size:20px;display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;margin:0}
+.duty h2 span{font-weight:300;font-size:14px;opacity:.85}
+.duty ul{list-style:none;margin:16px 0 0;padding:0;display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.duty li{background:rgba(255,255,255,.75);border-radius:10px;padding:10px 12px}
+.duty .n li{background:rgba(255,255,255,.09)}
+.duty li b{font-weight:500}
+.duty li small{display:block;opacity:.75;font-size:12px}
+.lead-b{font-size:11px;font-weight:600;background:#F8CBAD;color:#5A2A0F;border-radius:4px;padding:0 5px;margin-left:6px}
+.duty .short{margin-top:12px;font-size:13px;font-weight:500;color:var(--bad)}
+@media (max-width:860px){.duty{grid-template-columns:1fr}}
+.strip{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px;margin-bottom:28px}
+.strip .box{margin:0}
+@media (max-width:1000px){.strip{grid-template-columns:1fr}}
+.pend a{display:flex;justify-content:space-between;align-items:center;padding:10px 0;border-top:1px solid var(--line);color:var(--ink);text-decoration:none;cursor:pointer}
+.pend a:first-of-type{border-top:0}
+.pend b{font-size:22px;font-weight:500;color:var(--pri)}
+.big{font-size:40px;font-weight:500;line-height:1}
+/* ---------- Tuần của tôi theo trục 24 giờ ---------- */
+.week{display:grid;grid-template-columns:44px repeat(7,minmax(0,1fr));gap:8px;background:var(--surface);border-radius:18px;padding:20px;margin-bottom:8px}
+.week .axis{position:relative;height:240px;margin-top:52px;font-size:11px;color:var(--ink3)}
+.week .axis span{position:absolute;right:4px;transform:translateY(-50%)}
+.wd header{height:52px;text-align:center}
+.wd header b{display:block;font-size:18px;font-weight:500}
+.wd header span{font-size:12px;color:var(--ink3)}
+.wd.today header b{text-decoration:underline;text-decoration-color:var(--day);text-decoration-thickness:3px;text-underline-offset:4px}
+.track{position:relative;height:240px;border-radius:10px;background:repeating-linear-gradient(to bottom,var(--soft) 0 59px,#E9EBF3 59px 60px)}
+.blk{position:absolute;left:4px;right:4px;border-radius:8px;padding:6px 8px;font-size:12px;font-weight:500;overflow:hidden}
+.blk.D{background:var(--day);color:var(--pri-d)}.blk.N{background:var(--pri);color:#fff}.blk.AD{background:#C6E0B4}
+.blk.CN{background:#fff;color:var(--pri);box-shadow:inset 0 0 0 2px var(--call)}.blk.P{background:#B4A7E5}.blk.NB{background:#A9D18E}.blk.other{background:#E7E6E6}
+.blk small{display:block;font-weight:300;opacity:.85}
+@media (max-width:760px){.week{grid-template-columns:repeat(7,minmax(0,1fr));padding:12px;gap:4px}.week .axis{display:none}.blk small{display:none}.blk{font-size:11px;padding:4px}}
+.wk-note{font-size:13px;color:var(--ink2);margin:0 0 24px}
+</style>
+</head>
+<body>
+<div id="root"></div>
+<script src="../shared/sc04-data.js"></script>
+<script src="../shared/roster_grid.js"></script>
+<script src="../shared/core.js"></script>
+<script src="../shared/screens.js"></script>
+<script>
+const S = SC04, X = SCREENS, root = document.getElementById("root");
+const logo = `<svg width="28" height="28" viewBox="0 0 28 28" aria-hidden="true"><circle cx="14" cy="14" r="12" fill="#1A1F4A" stroke="#fff" stroke-width="1.5"/><path d="M14 2a12 12 0 0 1 0 24z" fill="#F2B636"/></svg>`;
+
+function login() {
+  const d = X.loginDemo();
+  root.innerHTML = `<div class="lg-top"><div class="in"><div class="brand">${logo} Xếp lịch trực</div>
+    <h1>Mỗi ngày hai lần giao ca. Lịch phải kín cả hai.</h1>
+    <p>Lập và kiểm tra lịch trực theo quy tắc của từng khoa. Bảng lịch giữ nguyên mẫu Excel khoa đang dùng.</p>
+    <div class="ribbon" aria-hidden="true"><div class="rb"><div class="n1">Ca đêm (N)</div><div class="d">Ca ngày (D), 7h30 – 19h30</div><div class="n2">Ca đêm</div></div>
+    <div class="rb-ax"><span>0h</span><span>7h30 giao ca</span><span>19h30 giao ca</span></div></div></div></div>
+  <div class="lg-card"><div><h2>Đăng nhập</h2><p class="sub">Đăng nhập để xem và xếp lịch của khoa.</p>${X.loginNote()}${X.loginForm()}</div>
+    <div class="roles"><h2>Dùng thử bản demo</h2><p class="cap">Chọn vai trò để vào nhanh, không cần gõ mật khẩu.</p>
+      <div class="rtile">${d.xep}</div><div class="rtile">${d.nv}</div>${d.admin}${d.more}</div></div>`;
+  X.bindLogin(root);
+}
+
+function topbar(role, page) {
+  const a = APP.acc(APP.state.user);
+  let unit = "";
+  if (role) {
+    const info = X.sideInfo(role);
+    unit = `<div class="unit" title="${X.esc(info.lines[1] || "")}"><b>${X.esc(info.lines[0])}</b></div>`
+      + (info.switchLich ? `<button class="btn" data-sw="lich">Đổi lịch</button>` : "") + (info.switchKhoa ? `<button class="btn" data-sw="khoa">Đổi khoa</button>` : "");
+  }
+  const tabs = role ? `<div class="tabs-top"><nav aria-label="Điều hướng">` + APP.nav(role).map((g, k) => (k ? `<span class="sep" aria-hidden="true"></span>` : "")
+    + g.items.map(([id, t, n]) => `<a href="#/${role}/${id}" ${id === page ? 'aria-current="page"' : ""}>${t}${n ? `<span class="n">${n}</span>` : ""}</a>`).join("")).join("") + `</nav></div>` : "";
+  return `<header class="bar"><div class="bar-in"><div class="brand">${logo} Xếp lịch trực</div>${unit}<span class="grow"></span>
+    <div class="user"><div>${X.esc(a.display)}<small>Phiên hết hạn lúc ${APP.state.expires}</small></div><button class="btn" data-logout>Đăng xuất</button></div></div></header>` + tabs;
+}
+function choose() {
+  root.innerHTML = topbar(null) + `<main class="content">${X.chooseHtml()}</main>`;
+  X.after("chon-khoa", root);
+}
+
+function heroXep() {
+  const t = S.today_duty;
+  if (APP.state.dept !== S.dept || !t) return "";
+  const li = r => `<li><b>${r.code}${r.lead ? '<span class="lead-b">Lead</span>' : ""}</b><small>${r.tier ? "cọc " + r.tier : ""}</small></li>`;
+  const dr = S.periods.find(p => !p.locked), it = dr && S.P[dr.id];
+  return `<div class="ph"><div><h1>Hôm nay, ${S.today_label}</h1><p class="lead">Lịch đã chốt ${t.period}. Ca ngày 7h30 – 19h30, ca đêm 19h30 – 7h30.</p></div><div class="acts">${X.btn("Xem bảng lịch", { pri: true, act: "open:" + S.periods.find(p => p.locked && p.label === t.period).id })}</div></div>
+  <div class="duty"><section class="d"><h2>Ca ngày <span>cần ${t.need.D} người</span></h2><ul>${t.D.map(li).join("")}</ul>${t.D.length < t.need.D ? `<p class="short">Thiếu ${t.need.D - t.D.length} người</p>` : ""}</section>
+    <section class="n"><h2>Ca đêm <span>cần ${t.need.N} người</span></h2><ul>${t.N.map(li).join("")}</ul>${t.N.length < t.need.N ? `<p class="short">Thiếu ${t.need.N - t.N.length} người</p>` : ""}</section></div>
+  <div class="strip">
+    ${it ? `<section class="box"><h2>${dr.label}</h2><p class="sub">${dr.range}, nháp.</p><div class="row-acts"><span class="big" style="color:var(--bad)">${it.checks.errors.length}</span><span>lỗi quy tắc bắt buộc${it.info.solve_sec ? "" : ", máy chưa xếp"}</span></div>${X.btn(it.info.solve_sec ? "Sửa lỗi" : "Mở và xếp lịch", { pri: true, sm: true, act: "open:" + dr.id })}</section>` : ""}
+    <section class="box"><h2>Đang chờ bạn</h2><div class="pend"><a data-go="#/xep/nghi"><span>Yêu cầu nghỉ</span><b>${S.leaves_pending.length}</b></a><a data-go="#/xep/sau-chot"><span>Đổi ca, ca trống</span><b>${S.adjust ? S.adjust.swaps.length + S.adjust.vacancies.length : 0}</b></a></div></section>
+    <section class="box"><h2>Ngoài hai ca chính</h2><div class="pend"><a data-go="#/xep/sau-chot"><span>Trực gọi tại nhà (CN): ${t.CN.map(r => r.code).join(", ") || "chưa có"}</span><b>${t.CN.length}</b></a><a data-go="#/xep/xep-lich"><span>Làm hành chính (AD)</span><b>${t.AD}</b></a></div></section>
+  </div>`;
+}
+function heroNv() {
+  const v = S.staff_views[APP.state.user];
+  if (!v) return "";
+  const days = v.periods[S.view_period].days, ti = days.findIndex(d => d.d === S.today_label);
+  if (ti < 0) return "";
+  const H = 240, y = h => h / 24 * H;
+  const blocks = i => {
+    const c = days[i].c, prev = i > 0 ? days[i - 1].c : "", out = [];
+    if (prev === "N") out.push(`<div class="blk N" style="top:0;height:${y(7.5)}px">N<small>đến 7h30</small></div>`);
+    if (c === "D") out.push(`<div class="blk D" style="top:${y(7.5)}px;height:${y(12)}px">D<small>7h30 – 19h30</small></div>`);
+    if (c === "N") out.push(`<div class="blk N" style="top:${y(19.5)}px;height:${y(4.5)}px">N<small>từ 19h30</small></div>`);
+    if (c === "AD") out.push(`<div class="blk AD" style="top:${y(8)}px;height:${y(9)}px">AD<small>8h – 17h</small></div>`);
+    if (c === "1/2") out.push(`<div class="blk AD" style="top:${y(8)}px;height:${y(4)}px">1/2</div>`);
+    if (c === "16") out.push(`<div class="blk D" style="top:${y(7.5)}px;height:${y(16)}px">16<small>ca 16 giờ</small></div>`);
+    if (c === "CN") out.push(`<div class="blk CN" style="top:${y(19.5)}px;height:${y(4.5)}px">CN<small>gọi tại nhà</small></div>`);
+    if (["P", "NB", "M", "L", "B", "KH", "TL", "O"].includes(c)) out.push(`<div class="blk ${c === "P" || c === "NB" ? c : "other"}" style="top:${y(7.5)}px;height:${y(12)}px">${c}<small>${X.esc(S.label[c])}</small></div>`);
+    return out.join("");
+  };
+  let wk = `<div class="axis" aria-hidden="true">${[0, 6, 12, 18, 24].map(h => `<span style="top:${y(h)}px">${h}h</span>`).join("")}</div>`;
+  for (let i = ti; i < Math.min(days.length, ti + 7); i++) {
+    const [wd, dm] = days[i].d.split(" ");
+    wk += `<div class="wd ${i === ti ? "today" : ""}"><header><b>${dm.slice(0, 2)}</b><span>${i === ti ? "Hôm nay" : wd}</span></header><div class="track" role="img" aria-label="${days[i].d}: ${X.esc(days[i].label)}">${blocks(i)}</div></div>`;
+  }
+  return `<div class="ph"><div><h1>Tuần này của tôi</h1><p class="lead">${v.code}, lịch đã chốt. Mỗi cột là một ngày, từ 0h ở trên xuống 24h ở dưới.</p></div></div>
+    <div class="week">${wk}</div><p class="wk-note">Ca đêm vắt qua nửa đêm: phần sau 0h hiện ở đầu cột ngày hôm sau.</p>`;
+}
+
+function shell(role, page) {
+  let body = X.SC[page] ? X.SC[page]() : "<h1>Không tìm thấy màn này</h1>";
+  if (page === "ky-lich") body = heroXep() + body;
+  if (page === "lich-cua-toi") body = heroNv() + body;
+  root.innerHTML = topbar(role, page) + `<main class="content">${role !== "admin" ? X.rulesetBanner() : ""}${body}</main>`;
+  root.querySelectorAll("[data-sw]").forEach(b => b.onclick = () => {
+    const k = APP.dept(APP.state.dept).khoa;
+    APP.state.dept = null; APP.state.khoa = b.dataset.sw === "lich" ? k : null; APP.save(); location.hash = "#/chon-khoa";
+  });
+  X.after(page, root);
+}
+
+APP.start(({ role, page }) => page === "dang-nhap" ? login() : page === "chon-khoa" ? choose() : shell(role, page));
+</script>
+</body>
+</html>

@@ -1,0 +1,183 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Xếp lịch trực · Nhân viên</title>
+<link rel="stylesheet" href="styles.css">
+<style>
+  body { display: grid; place-items: center; min-height: 100vh; padding: 24px 12px; }
+  /* Khung điện thoại chỉ để xem trên máy tính; trên điện thoại thật thì tràn màn hình */
+  .phone { width: 390px; height: 800px; max-height: calc(100vh - 48px); background: var(--bg); border-radius: 40px; overflow: hidden;
+           box-shadow: 0 0 0 10px #1f2328, 0 30px 60px rgba(0,0,0,.25); position: relative; display: flex; flex-direction: column; }
+  @media (max-width: 480px) { body { padding: 0; } .phone { width: 100%; height: 100vh; max-height: none; border-radius: 0; box-shadow: none; } }
+  .scroll { flex: 1; overflow: auto; padding: 22px 18px 18px; }
+  .hello { font-size: 14px; color: var(--muted); }
+  .hello b { display: block; font-size: 22px; color: var(--ink); }
+
+  .today { margin-top: 18px; background: var(--brand); color: #fff; border-radius: 20px; padding: 20px; }
+  .today .lbl { font-size: 13px; opacity: .8; }
+  .today .big { font-size: 28px; font-weight: 700; margin: 6px 0 2px; }
+  .today .time { font-size: 16px; opacity: .95; }
+  .today .with { margin-top: 14px; font-size: 13px; opacity: .85; }
+
+  h3 { font-size: 14px; color: var(--muted); font-weight: 600; margin: 24px 0 8px; }
+  ul { list-style: none; margin: 0; padding: 0; background: #fff; border-radius: 16px; overflow: hidden; }
+  li { display: flex; align-items: center; gap: 12px; padding: 12px 16px; border-bottom: 1px solid var(--line); }
+  li:last-child { border-bottom: 0; }
+  li .day { width: 64px; font-weight: 600; font-size: 14px; }
+  li .day small { display: block; font-weight: 400; color: var(--muted); font-size: 12px; }
+  li .t { color: var(--muted); font-size: 14px; }
+  li.off .t { color: #b0b5bc; }
+
+  .acts { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 18px; }
+  .acts button { padding: 14px; border-radius: 14px; }
+
+  nav { display: flex; background: #fff; border-top: 1px solid var(--line); padding: 8px 8px 14px; }
+  nav button { flex: 1; background: none; color: var(--muted); font-size: 12px; font-weight: 500; padding: 6px; display: grid; gap: 2px; justify-items: center; position: relative; }
+  nav button span { font-size: 20px; }
+  nav button[aria-current="page"] { color: var(--brand); font-weight: 700; }
+  nav .dot { position: absolute; top: 4px; left: 55%; width: 8px; height: 8px; background: var(--danger); border-radius: 50%; }
+
+  .sheet-bg { position: absolute; inset: 0; background: rgba(0,0,0,.35); opacity: 0; pointer-events: none; transition: .2s; z-index: 20; }
+  .sheet { position: absolute; left: 0; right: 0; bottom: 0; background: #fff; border-radius: 24px 24px 0 0; padding: 10px 20px 24px;
+           transform: translateY(100%); transition: .25s ease; z-index: 21; }
+  .open .sheet-bg { opacity: 1; pointer-events: auto; }
+  .open .sheet { transform: none; }
+  .grab { width: 40px; height: 4px; background: var(--line); border-radius: 4px; margin: 0 auto 16px; }
+  .sheet h2 { font-size: 20px; margin-bottom: 16px; }
+  .sheet label { display: block; font-size: 14px; font-weight: 500; margin: 14px 0 6px; }
+  .sheet input, .sheet select { width: 100%; font: inherit; padding: 12px; border: 1px solid var(--line); border-radius: 12px; background: #fff; }
+  .opts { display: flex; gap: 8px; flex-wrap: wrap; }
+  .opts button { background: var(--bg); color: var(--ink); font-weight: 500; padding: 9px 14px; border-radius: 999px; }
+  .opts button[aria-pressed="true"] { background: var(--brand-50); color: var(--brand); box-shadow: inset 0 0 0 1.5px var(--brand); }
+  .sheet .send { width: 100%; margin-top: 22px; padding: 14px; border-radius: 14px; }
+
+  .req { background: #fff; border-radius: 16px; padding: 14px 16px; margin-bottom: 10px; display: flex; align-items: center; gap: 10px; }
+  .req .st { margin-left: auto; font-size: 12px; font-weight: 600; padding: 3px 10px; border-radius: 999px; background: var(--warn-50); color: var(--warn); }
+  .req .st.ok { background: #e3f4ec; color: var(--ok); }
+  .req small { display: block; color: var(--muted); }
+  .ask { background: #fff; border-radius: 16px; padding: 14px 16px; margin-bottom: 10px; }
+  .ask .row { display: flex; gap: 8px; margin-top: 10px; }
+  .ask .row button { flex: 1; padding: 10px; }
+  .stat { background: #fff; border-radius: 16px; padding: 16px; display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+  .stat div b { display: block; font-size: 24px; }
+  .stat div { color: var(--muted); font-size: 13px; }
+  .toast { bottom: 110px; }
+</style>
+</head>
+<body>
+<div class="phone" id="phone">
+  <div class="scroll">
+    <!-- Lịch -->
+    <section id="v-lich">
+      <div class="hello">Chào buổi sáng<b>Minh</b></div>
+      <div class="today" id="today"></div>
+      <h3>7 ngày tới</h3>
+      <ul id="week"></ul>
+      <div class="acts">
+        <button class="btn-ghost" onclick="openSheet('nghi')">🌴 Xin nghỉ</button>
+        <button class="btn-ghost" onclick="openSheet('doi')">🔁 Đổi ca</button>
+      </div>
+    </section>
+
+    <!-- Yêu cầu -->
+    <section id="v-yc" hidden>
+      <div class="hello">Yêu cầu<b>Của tôi</b></div>
+      <h3>Đồng nghiệp hỏi bạn</h3>
+      <div id="asks"></div>
+      <h3>Đã gửi</h3>
+      <div id="mine"></div>
+    </section>
+
+    <!-- Tôi -->
+    <section id="v-toi" hidden>
+      <div class="hello">Tài khoản<b>Minh · Điều dưỡng</b></div>
+      <h3>Tháng 12</h3>
+      <div class="stat">
+        <div><b id="hrs"></b>giờ đã xếp</div>
+        <div><b>6</b>ngày phép còn</div>
+        <div><b>4h</b>giờ nghỉ bù</div>
+        <div><b>5</b>ca đêm</div>
+      </div>
+      <div class="acts" style="grid-template-columns:1fr"><button class="btn-ghost" onclick="location.href='index.html'">Đăng xuất</button></div>
+    </section>
+  </div>
+
+  <nav>
+    <button aria-current="page" data-v="lich"><span>🗓</span>Lịch</button>
+    <button data-v="yc"><span>📨</span>Yêu cầu<i class="dot" id="dot"></i></button>
+    <button data-v="toi"><span>👤</span>Tôi</button>
+  </nav>
+
+  <div class="sheet-bg" onclick="closeSheet()"></div>
+  <div class="sheet" role="dialog" aria-modal="true" id="sheet"></div>
+</div>
+<a class="proto-link" href="index.html">← Prototype · Đăng nhập</a>
+
+<script src="data.js"></script>
+<script>
+const $ = s => document.querySelector(s);
+const ME = 1, grid = buildSchedule(), me = grid[ME];
+const longDay = d => ({ T2: "Thứ Hai", T3: "Thứ Ba", T4: "Thứ Tư", T5: "Thứ Năm", T6: "Thứ Sáu", T7: "Thứ Bảy", CN: "Chủ nhật" })[wd(d)];
+
+/* Hôm nay */
+const c = me[TODAY], mates = STAFF.filter((s, i) => i !== ME && grid[i][TODAY] === c && c).map(s => s.n);
+$("#today").innerHTML = `<div class="lbl">Hôm nay · ${longDay(TODAY)} ${dd(TODAY)}</div>
+  <div class="big">${c ? "Ca " + SH[c].name.toLowerCase() : "Ngày nghỉ"}</div>
+  <div class="time">${SH[c].time || "Nghỉ ngơi nhé 🌿"}</div>
+  ${mates.length ? `<div class="with">Cùng ca: ${mates.join(", ")}</div>` : ""}`;
+
+/* 7 ngày tới */
+$("#week").innerHTML = Array.from({ length: 7 }, (_, k) => TODAY + 1 + k).map(d => {
+  const s = me[d];
+  return `<li class="${s ? "" : "off"}"><div class="day">${wd(d)}<small>${dd(d)}</small></div>
+    ${s ? `<b class="chip sh-${SH[s].k}">${s}</b>` : `<b class="chip" style="background:var(--bg);color:#b0b5bc">–</b>`}
+    <span class="t">${s ? SH[s].name + " · " + SH[s].time : "Nghỉ"}</span></li>`;
+}).join("");
+$("#hrs").textContent = hours(me);
+
+/* Yêu cầu */
+let mine = [{ t: "Xin nghỉ 15/12", s: "Đã duyệt", ok: true }];
+let asks = [{ who: "Hà", t: "Muốn đổi ca đêm 06/12 lấy ca sáng 09/12" }];
+function renderYc() {
+  $("#mine").innerHTML = mine.map(r => `<div class="req"><div>${r.t}<small>${r.sub || ""}</small></div><span class="st ${r.ok ? "ok" : ""}">${r.s}</span></div>`).join("");
+  $("#asks").innerHTML = asks.length ? asks.map((a, k) => `<div class="ask"><b>${a.who}</b> · ${a.t}
+    <div class="row"><button class="btn-ghost" onclick="answer(${k},'Đã từ chối')">Không</button><button class="btn-primary" onclick="answer(${k},'Đã đồng ý, chờ trưởng khoa duyệt')">Đồng ý</button></div></div>`).join("")
+    : `<p style="color:var(--muted);margin:0">Không có gì mới.</p>`;
+  $("#dot").hidden = !asks.length;
+}
+function answer(k, msg) { asks.splice(k, 1); renderYc(); toast(msg); }
+renderYc();
+
+/* Tabs */
+document.querySelectorAll("nav button").forEach(b => b.onclick = () => {
+  document.querySelectorAll("nav button").forEach(x => x === b ? x.setAttribute("aria-current", "page") : x.removeAttribute("aria-current"));
+  ["lich", "yc", "toi"].forEach(v => $("#v-" + v).hidden = v !== b.dataset.v);
+  $(".scroll").scrollTop = 0;
+});
+
+/* Bảng trượt: xin nghỉ / đổi ca */
+const workDays = Array.from({ length: 10 }, (_, k) => TODAY + 1 + k).filter(d => me[d]);
+function openSheet(kind) {
+  const s = $("#sheet");
+  if (kind === "nghi") {
+    s.innerHTML = `<div class="grab"></div><h2>Xin nghỉ</h2>
+      <label for="ngay">Ngày</label><input id="ngay" type="date" value="2026-12-10" min="2026-12-03">
+      <label>Lý do</label><div class="opts" id="why">${["Ốm", "Việc riêng", "Khác"].map((x, i) => `<button aria-pressed="${!i}">${x}</button>`).join("")}</div>
+      <button class="btn-primary send" onclick="send('Xin nghỉ ' + $('#ngay').value.split('-').reverse().slice(0,2).join('/'))">Gửi</button>`;
+    s.querySelector("#why").onclick = e => { if (e.target.tagName !== "BUTTON") return; s.querySelectorAll("#why button").forEach(b => b.setAttribute("aria-pressed", b === e.target)); };
+  } else {
+    s.innerHTML = `<div class="grab"></div><h2>Đổi ca</h2>
+      <label for="ca">Ca của bạn</label><select id="ca">${workDays.map(d => `<option>${wd(d)} ${dd(d)} · ${SH[me[d]].name}</option>`).join("")}</select>
+      <label for="ai">Đổi với</label><select id="ai">${STAFF.filter((_, i) => i !== ME).map(x => `<option>${x.n}</option>`).join("")}</select>
+      <button class="btn-primary send" onclick="send('Đổi ca ' + $('#ca').value.split(' · ')[0] + ' với ' + $('#ai').value)">Gửi</button>`;
+  }
+  $("#phone").classList.add("open"); setTimeout(() => s.querySelector("input,select")?.focus(), 250);
+}
+function closeSheet() { $("#phone").classList.remove("open"); }
+function send(t) { mine.unshift({ t, s: "Chờ duyệt", sub: "Vừa gửi" }); renderYc(); closeSheet(); toast("Đã gửi, chờ trưởng khoa duyệt"); }
+document.addEventListener("keydown", e => { if (e.key === "Escape") closeSheet(); });
+</script>
+</body>
+</html>

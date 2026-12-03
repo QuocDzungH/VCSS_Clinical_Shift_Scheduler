@@ -1,0 +1,267 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Xếp lịch trực · Trưởng khoa</title>
+<link rel="stylesheet" href="styles.css">
+<style>
+  .top { display: flex; align-items: center; gap: 8px; padding: 10px 24px; background: #fff; border-bottom: 1px solid var(--line);
+         position: sticky; top: 0; z-index: 10; }
+  .brand { font-weight: 700; color: var(--brand); display: flex; align-items: center; gap: 8px; margin-right: 20px; }
+  .tab { background: none; color: var(--muted); padding: 8px 14px; border-radius: 8px; }
+  .tab:hover { color: var(--ink); }
+  .tab[aria-selected="true"] { background: var(--brand-50); color: var(--brand); }
+  .badge { background: var(--danger); color: #fff; border-radius: 999px; font-size: 11px; padding: 1px 7px; margin-left: 4px; }
+  .spacer { flex: 1; }
+  .avatar { width: 34px; height: 34px; border-radius: 50%; background: var(--brand-50); color: var(--brand);
+            display: grid; place-items: center; font-weight: 700; font-size: 14px; }
+
+  main { padding: 22px 24px 90px; max-width: 1500px; margin: 0 auto; }
+  .head { display: flex; align-items: center; gap: 12px; margin-bottom: 16px; }
+  .head h1 { font-size: 22px; }
+  .pill { font-size: 13px; color: var(--muted); background: #fff; border: 1px solid var(--line); border-radius: 999px; padding: 3px 11px; }
+  .pill.locked { background: var(--brand-50); color: var(--brand); border-color: transparent; font-weight: 600; }
+
+  .grid-wrap { background: #fff; border: 1px solid var(--line); border-radius: var(--r); overflow: auto; max-height: calc(100vh - 250px); }
+  table { border-collapse: separate; border-spacing: 0; font-size: 13px; min-width: 100%; }
+  th, td { padding: 3px 2px; text-align: center; border-bottom: 1px solid var(--line); }
+  thead th { position: sticky; top: 0; background: #fff; z-index: 2; font-weight: 500; color: var(--muted); padding: 8px 2px; font-size: 11px; }
+  thead th .d { display: block; font-size: 14px; color: var(--ink); font-weight: 600; }
+  thead th.short .d { color: var(--danger); }
+  thead th.short .d::after { content: ""; display: block; width: 5px; height: 5px; background: var(--danger); border-radius: 50%; margin: 2px auto 0; }
+  .name { position: sticky; left: 0; background: #fff; z-index: 1; text-align: left; padding: 6px 16px; min-width: 128px;
+          font-weight: 600; border-right: 1px solid var(--line); }
+  .name small { display: block; font-weight: 400; color: var(--muted); font-size: 11px; }
+  thead .name { z-index: 3; }
+  .we { background: #f8fafa; }
+  thead th.we { background: #f8fafa; }
+  .hrs { position: sticky; right: 0; background: #fff; border-left: 1px solid var(--line); min-width: 62px;
+         font-variant-numeric: tabular-nums; color: var(--muted); }
+  thead .hrs { z-index: 3; }
+  .hrs.low { color: var(--danger); font-weight: 700; }
+  tr.flag .name { color: var(--danger); }
+  td.hl, th.hl, tr.hl td { background: var(--warn-50) !important; transition: background .3s; }
+  .cell { width: 32px; height: 30px; min-width: 0; padding: 0; border-radius: 7px; font-weight: 700; font-size: 13px; }
+  .cell:not(.chip) { background: transparent; color: #c7cbd1; }
+  .cell:not(:disabled):hover { box-shadow: inset 0 0 0 2px var(--brand); }
+  .legend { display: flex; gap: 16px; margin-top: 12px; font-size: 13px; color: var(--muted); align-items: center; flex-wrap: wrap; }
+  .legend span { display: inline-flex; align-items: center; gap: 6px; }
+  .legend .chip { min-width: 22px; height: 22px; font-size: 11px; }
+
+  .empty { text-align: center; padding: 90px 20px; }
+  .empty .ico { font-size: 44px; }
+  .empty h2 { font-size: 22px; margin: 10px 0 6px; }
+  .empty p { color: var(--muted); margin: 0 0 24px; }
+
+  .bar { position: fixed; left: 0; right: 0; bottom: 0; background: #fff; border-top: 1px solid var(--line);
+         padding: 12px 24px; display: flex; align-items: center; gap: 12px; z-index: 10; }
+  .warn { display: flex; align-items: center; gap: 10px; background: var(--warn-50); color: var(--warn); padding: 7px 12px; border-radius: 9px; font-weight: 500; }
+  .warn .more { opacity: .75; font-weight: 400; }
+  .warn button { background: none; padding: 0; color: var(--warn); text-decoration: underline; }
+  .ok { color: var(--ok); font-weight: 600; }
+
+  .pop { position: absolute; background: #fff; border: 1px solid var(--line); border-radius: 12px;
+         box-shadow: 0 10px 30px rgba(0,0,0,.14); padding: 8px; display: flex; gap: 6px; z-index: 30; }
+  .pop button { padding: 0 10px; height: 34px; min-width: 40px; border-radius: 8px; font-size: 13px; }
+  .pop .none { background: var(--bg); color: var(--muted); }
+
+  .overlay { position: fixed; inset: 0; background: rgba(245,247,247,.85); display: none; place-items: center; z-index: 50; }
+  .overlay.show { display: grid; }
+  .overlay div { text-align: center; font-weight: 600; }
+  .spin { width: 40px; height: 40px; border: 3px solid var(--brand-50); border-top-color: var(--brand); border-radius: 50%;
+          animation: r .8s linear infinite; margin: 0 auto 14px; }
+  @keyframes r { to { transform: rotate(360deg); } }
+
+  .list { display: grid; gap: 10px; max-width: 720px; }
+  .req { background: #fff; border: 1px solid var(--line); border-radius: var(--r); padding: 14px 16px; display: flex; align-items: center; gap: 14px; }
+  .req .who { font-weight: 600; }
+  .req .what { color: var(--muted); font-size: 14px; }
+  .req .acts { margin-left: auto; display: flex; gap: 8px; }
+  .req .acts button { padding: 8px 14px; }
+  .muted { color: var(--muted); }
+  .staff td, .staff th { padding: 10px 16px; text-align: left; }
+  .staff { background: #fff; border: 1px solid var(--line); border-radius: var(--r); width: 100%; max-width: 720px; }
+</style>
+</head>
+<body>
+<header class="top">
+  <div class="brand"><span aria-hidden="true">🗓</span> Xếp lịch trực</div>
+  <nav role="tablist">
+    <button class="tab" role="tab" aria-selected="true" data-v="lich">Lịch</button>
+    <button class="tab" role="tab" aria-selected="false" data-v="yc">Yêu cầu<span class="badge" id="nreq">3</span></button>
+    <button class="tab" role="tab" aria-selected="false" data-v="ns">Nhân sự</button>
+  </nav>
+  <div class="spacer"></div>
+  <span class="muted" style="font-size:14px">BS. Lan</span>
+  <a class="avatar" href="index.html" title="Đăng xuất (về trang đăng nhập)" style="text-decoration:none">L</a>
+</header>
+
+<main>
+  <section id="v-lich">
+    <div class="head">
+      <h1>Tháng 12/2026</h1>
+      <span class="pill" id="state">Nháp</span>
+      <div class="spacer"></div>
+      <button class="btn-ghost" id="redo" hidden>⚡ Xếp lại</button>
+    </div>
+    <div class="grid-wrap" id="grid"></div>
+    <div class="legend" id="legend" hidden>
+      <span><b class="chip sh-S">S</b>Sáng</span><span><b class="chip sh-C">C</b>Chiều</span>
+      <span><b class="chip sh-D">Đ</b>Đêm</span><span><b class="chip sh-P">P</b>Phép</span>
+      <span>· Bấm vào ô để đổi ca</span>
+    </div>
+  </section>
+
+  <section id="v-yc" hidden>
+    <div class="head"><h1>Yêu cầu chờ duyệt</h1></div>
+    <div class="list" id="reqs"></div>
+  </section>
+
+  <section id="v-ns" hidden>
+    <div class="head"><h1>Nhân sự</h1></div>
+    <table class="staff" id="staff"></table>
+  </section>
+</main>
+
+<footer class="bar" id="bar" hidden>
+  <div id="issues"></div>
+  <div class="spacer"></div>
+  <div id="acts"></div>
+</footer>
+
+<div class="overlay" id="ov"><div><div class="spin"></div>Đang xếp lịch cho 12 người…</div></div>
+
+<script src="data.js"></script>
+<script>
+const $ = s => document.querySelector(s);
+let grid = null, locked = false, issueIdx = 0;
+
+function shortages() {
+  return Array.from({ length: DAYS }, (_, d) => {
+    const miss = Object.entries(NEED).filter(([k, n]) => grid.filter(r => r[d] === k).length < n).map(([k]) => SH[k].name.toLowerCase());
+    return miss.length ? "thiếu ca " + miss.join(", ") : "";
+  });
+}
+function issueList(short) {
+  const out = [];
+  grid.forEach((r, i) => { const h = hours(r); if (h < LOW_HOURS) out.push({ t: `${STAFF[i].n} thiếu giờ (${h}h)`, go: () => flashRow(i) }); });
+  short.forEach((s, d) => { if (s) out.push({ t: `Ngày ${d + 1}: ${s}`, go: () => flashCol(d) }); });
+  return out;
+}
+
+function render() {
+  const wrap = $("#grid");
+  if (!grid) {
+    wrap.innerHTML = `<div class="empty"><div class="ico">🗓️</div><h2>Chưa có lịch tháng 12</h2>
+      <p>Bấm một lần, hệ thống tự xếp đủ người cho cả tháng.</p>
+      <button class="btn-primary btn-lg" onclick="autoSchedule()">⚡ Xếp tự động</button></div>`;
+    $("#bar").hidden = $("#legend").hidden = $("#redo").hidden = true;
+    return;
+  }
+  const short = shortages();
+  let h = '<table><thead><tr><th class="name">Nhân viên</th>';
+  for (let d = 0; d < DAYS; d++)
+    h += `<th data-col="${d}" class="${isWeekend(d) ? "we" : ""} ${short[d] ? "short" : ""}" title="${short[d]}">${wd(d)}<span class="d">${d + 1}</span></th>`;
+  h += '<th class="hrs">Giờ</th></tr></thead><tbody>';
+  grid.forEach((row, i) => {
+    const hr = hours(row), low = hr < LOW_HOURS;
+    h += `<tr id="r${i}" class="${low ? "flag" : ""}"><td class="name">${STAFF[i].n}<small>${STAFF[i].r}</small></td>`;
+    row.forEach((c, d) => {
+      h += `<td data-col="${d}" class="${isWeekend(d) ? "we" : ""}"><button class="cell ${c ? "chip sh-" + SH[c].k : ""}" data-i="${i}" data-d="${d}"
+        ${locked ? "disabled" : ""} aria-label="${STAFF[i].n}, ngày ${d + 1}: ${SH[c].name}">${c || "·"}</button></td>`;
+    });
+    h += `<td class="hrs ${low ? "low" : ""}">${hr}</td></tr>`;
+  });
+  wrap.innerHTML = h + "</tbody></table>";
+  $("#bar").hidden = $("#legend").hidden = false;
+  $("#redo").hidden = locked;
+  $("#state").textContent = locked ? "🔒 Đã chốt" : "Nháp";
+  $("#state").classList.toggle("locked", locked);
+  renderBar(issueList(short));
+}
+
+function renderBar(list) {
+  if (locked) {
+    $("#issues").innerHTML = `<span class="ok">✓ Đã gửi lịch cho nhân viên</span>`;
+    $("#acts").innerHTML = `<button class="btn-ghost" onclick="locked=false;render();toast('Đã mở khóa để sửa')">Mở khóa</button>`;
+    return;
+  }
+  issueIdx = issueIdx % Math.max(list.length, 1);
+  $("#issues").innerHTML = list.length
+    ? `<div class="warn">⚠ <span>${list[issueIdx].t}</span>${list.length > 1 ? `<span class="more">· còn ${list.length - 1} vấn đề</span>` : ""}<button id="see">Xem</button></div>`
+    : `<span class="ok">✓ Đủ người, đủ giờ</span>`;
+  if (list.length) $("#see").onclick = () => { list[issueIdx].go(); issueIdx++; renderBar(list); };
+  $("#acts").innerHTML = `<button class="btn-ghost" onclick="toast('Đã lưu nháp')">Lưu</button>
+    <button class="btn-primary" onclick="lockIt(${list.length})">Chốt lịch</button>`;
+}
+
+function lockIt(nIssues) {
+  if (nIssues && !confirm(`Còn ${nIssues} vấn đề. Vẫn chốt lịch?`)) return;
+  locked = true; render(); toast("Đã chốt. Nhân viên đã thấy lịch mới.");
+}
+
+function flashRow(i) {
+  const tr = $("#r" + i); tr.scrollIntoView({ block: "center", behavior: "smooth" });
+  tr.classList.add("hl"); setTimeout(() => tr.classList.remove("hl"), 1800);
+}
+function flashCol(d) {
+  const cells = document.querySelectorAll(`[data-col="${d}"]`);
+  cells[0].scrollIntoView({ inline: "center", block: "nearest", behavior: "smooth" });
+  cells.forEach(c => c.classList.add("hl")); setTimeout(() => cells.forEach(c => c.classList.remove("hl")), 1800);
+}
+
+function autoSchedule() {
+  $("#ov").classList.add("show");
+  setTimeout(() => { grid = buildSchedule(); $("#ov").classList.remove("show"); render(); toast("Xếp xong trong 12 giây"); }, 1400);
+}
+$("#redo").onclick = autoSchedule;
+
+/* Popover đổi ca */
+let pop = null;
+function closePop() { pop?.remove(); pop = null; }
+$("#grid").addEventListener("click", e => {
+  const b = e.target.closest(".cell"); if (!b || b.disabled) return;
+  e.stopPropagation(); closePop();
+  const i = +b.dataset.i, d = +b.dataset.d, r = b.getBoundingClientRect();
+  pop = document.createElement("div"); pop.className = "pop"; pop.setAttribute("role", "menu");
+  pop.innerHTML = ["S", "C", "Đ", "P", ""].map(k =>
+    `<button role="menuitem" class="${k ? "chip sh-" + SH[k].k : "none"}" data-k="${k}" title="${SH[k].name}">${k || "Nghỉ"}</button>`).join("");
+  pop.style.left = Math.min(r.left + scrollX - 8, innerWidth - 260) + "px";
+  pop.style.top = r.bottom + scrollY + 6 + "px";
+  pop.onclick = ev => { const k = ev.target.closest("button")?.dataset.k; if (k === undefined) return; grid[i][d] = k; closePop(); render(); };
+  document.body.append(pop); pop.querySelector("button").focus();
+});
+document.addEventListener("click", e => { if (pop && !pop.contains(e.target)) closePop(); });
+document.addEventListener("keydown", e => { if (e.key === "Escape") closePop(); });
+
+/* Tabs */
+document.querySelectorAll(".tab").forEach(t => t.onclick = () => {
+  document.querySelectorAll(".tab").forEach(x => x.setAttribute("aria-selected", x === t));
+  ["lich", "yc", "ns"].forEach(v => $("#v-" + v).hidden = v !== t.dataset.v);
+  $("#bar").style.display = t.dataset.v === "lich" ? "" : "none";
+});
+
+/* Yêu cầu */
+let reqs = [
+  { who: "Mai", what: "Xin nghỉ 05/12 · Ốm" },
+  { who: "Hà ⇄ Nam", what: "Đổi ca ngày 08/12" },
+  { who: "Linh", what: "Xin nghỉ 24–25/12 · Việc riêng" },
+];
+function renderReqs() {
+  $("#reqs").innerHTML = reqs.length ? reqs.map((r, k) => `<div class="req"><div><div class="who">${r.who}</div><div class="what">${r.what}</div></div>
+    <div class="acts"><button class="btn-ghost" onclick="decide(${k},'Đã từ chối')">Từ chối</button>
+    <button class="btn-primary" onclick="decide(${k},'Đã duyệt')">Duyệt</button></div></div>`).join("")
+    : `<p class="muted">Không còn yêu cầu nào. 🎉</p>`;
+  $("#nreq").textContent = reqs.length; $("#nreq").hidden = !reqs.length;
+}
+function decide(k, msg) { const r = reqs.splice(k, 1)[0]; renderReqs(); toast(`${msg}: ${r.who}`); }
+
+/* Nhân sự */
+$("#staff").innerHTML = "<tr><th>Tên</th><th>Vai trò</th><th>Ca đêm tối đa / tuần</th></tr>" +
+  STAFF.map(s => `<tr><td><b>${s.n}</b></td><td class="muted">${s.r}</td><td class="muted">2</td></tr>`).join("");
+
+render(); renderReqs();
+</script>
+</body>
+</html>

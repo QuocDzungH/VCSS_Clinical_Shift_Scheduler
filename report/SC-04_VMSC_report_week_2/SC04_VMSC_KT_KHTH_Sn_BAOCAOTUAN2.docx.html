@@ -1,0 +1,77 @@
+<!doctype html>
+<html lang="vi"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>VCSS — Chốt vấn đề và yêu cầu</title><style>body{font:16px/1.6 system-ui,sans-serif;max-width:1100px;margin:40px auto;padding:0 24px;color:#172b3a}table{border-collapse:collapse;width:100%}td,th{border:1px solid #ccd5db;padding:8px;text-align:left}img{max-width:100%}pre{overflow:auto;background:#f3f6f8;padding:16px}a{color:#075c9e}</style></head><body>
+<h1>VCSS — Chốt vấn đề và yêu cầu ban đầu</h1>
+<p><strong>Hồ sơ portfolio: Hoàng Quốc Dũng · VinUni × Vinmec.</strong><br />
+Mốc ghi chép: <strong>tuần 2, tháng 11/2026</strong>. Tài liệu tổng hợp bối cảnh lựa chọn bài toán; phần đóng góp cá nhân xem ở <a href="../../docs/01_project_portfolio.md">hồ sơ dự án</a>.</p>
+<h2>Vấn đề được lựa chọn</h2>
+<p>Người phụ trách lập lịch trực bằng Excel phải tự cộng giờ, bố trí đủ người mỗi ca, kiểm tra điều kiện phân công và sửa lại khi đổi ca hoặc có ngày nghỉ. Mục tiêu là hỗ trợ lập và rà soát lịch theo quy tắc của khoa, giữ đầu vào và đầu ra Excel quen thuộc.</p>
+<p>Khảo sát ban đầu còn xem xét các quy trình hành chính và nhu cầu thông tin khác. VCSS tập trung vào xếp lịch trực để có phạm vi prototype cụ thể.</p>
+<h2>Bằng chứng ghi trong báo cáo gốc</h2>
+<table>
+<thead>
+<tr>
+<th>Nội dung</th>
+<th>Ghi nhận</th>
+<th>Giới hạn</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Lập lịch tại Khoa Sản</td>
+<td>Báo cáo ghi ngày 11/11/2026, 3 lượt; 120 phút/lịch, khoảng 90–180 phút.</td>
+<td>Khung giờ ghi trong báo cáo chưa giải thích rõ cách theo dõi đủ các lượt. Cần đối chiếu lại trước khi dùng làm số liệu nền.</td>
+</tr>
+<tr>
+<td>Điều chỉnh lịch</td>
+<td>15 phút/lượt, khoảng 10–20 phút; 2–3 lượt/tuần.</td>
+<td>Cần thống nhất thao tác bắt đầu/kết thúc và nguồn số đo.</td>
+</tr>
+<tr>
+<td>Cách làm</td>
+<td>Lập lịch tháng và rà soát bằng Excel.</td>
+<td>Chưa có so sánh toàn bộ quy trình với VCSS.</td>
+</tr>
+</tbody>
+</table>
+<p>Số liệu ở báo cáo tuần 4 khác với ghi chép này. Chưa chọn một số làm kết quả chính thức hoặc tính mức tiết kiệm thời gian.</p>
+<h2>Yêu cầu cần làm rõ</h2>
+<ul>
+<li>Danh sách nhân sự, chức danh và người đủ điều kiện phụ trách ca.</li>
+<li>Số người cần cho từng ca, ngày thường, Chủ nhật và ngày lễ.</li>
+<li>Nghỉ sau ca đêm, ngày không thể nhận ca và phân công cố định.</li>
+<li>Cách tính giờ theo kỳ, giờ thừa/thiếu và nghỉ bù.</li>
+<li>Các tiêu chí phân bổ ca công bằng và ngoại lệ khi đổi lịch.</li>
+<li>Cấu trúc file Excel đang dùng và yêu cầu đầu ra cho hệ thống liên quan.</li>
+</ul>
+<h2>Hướng prototype</h2>
+<p>Tạo dữ liệu giả lập, chuyển các quy tắc thành ràng buộc xếp lịch và so sánh phương án giải. Thiết kế luồng nhập Excel, tạo lịch, kiểm tra, chỉnh sửa và xuất kết quả. Quyết định chọn OR-Tools CP-SAT và trạng thái hiện tại được trình bày trong <a href="../../README.md">README</a>.</p>
+<h2>Trường dữ liệu giả lập</h2>
+<table>
+<thead>
+<tr>
+<th>Nhóm trường</th>
+<th>Ý nghĩa</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Mã nhân sự, chức danh, tua/vị trí</td>
+<td>Nhận diện nhân sự giả lập và điều kiện phân công.</td>
+</tr>
+<tr>
+<td>Ngày, mã ca, số giờ, nhu cầu ca</td>
+<td>Mô tả kỳ lịch và số người cần bố trí.</td>
+</tr>
+<tr>
+<td>Ngày nghỉ, ca cố định, điều kiện nhận ca</td>
+<td>Xác định lựa chọn được phép và ô phải giữ nguyên.</td>
+</tr>
+<tr>
+<td>Quy tắc giờ, nghỉ và độ đều</td>
+<td>Làm đầu vào cho ràng buộc, mục tiêu và bộ kiểm tra.</td>
+</tr>
+</tbody>
+</table>
+<p>Không lưu dữ liệu người bệnh hoặc danh sách nhân sự thật trong bản demo.</p>
+
+</body></html>

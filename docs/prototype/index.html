@@ -1,0 +1,50 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Xếp lịch trực · Đăng nhập</title>
+<link rel="stylesheet" href="styles.css">
+<style>
+  body { min-height: 100vh; display: grid; place-items: center; padding: 24px;
+         background: radial-gradient(1200px 600px at 20% -10%, #dff0ee 0%, transparent 60%), var(--bg); }
+  .card { width: 100%; max-width: 380px; background: #fff; border-radius: 20px; padding: 36px 32px 28px;
+          box-shadow: 0 1px 2px rgba(0,0,0,.04), 0 12px 40px rgba(15,110,102,.10); }
+  .logo { width: 52px; height: 52px; border-radius: 14px; background: var(--brand); color: #fff;
+          display: grid; place-items: center; font-size: 26px; margin-bottom: 18px; }
+  h1 { font-size: 24px; }
+  .sub { color: var(--muted); margin: 4px 0 26px; }
+  label { display: block; font-weight: 500; font-size: 14px; margin-bottom: 6px; }
+  input { width: 100%; font: inherit; padding: 12px 14px; border: 1px solid var(--line); border-radius: 10px; margin-bottom: 16px; }
+  input:focus { outline: none; border-color: var(--brand); box-shadow: 0 0 0 3px var(--brand-50); }
+  .go { width: 100%; margin-top: 4px; }
+  .try { margin-top: 26px; padding-top: 20px; border-top: 1px solid var(--line); text-align: center; }
+  .try p { margin: 0 0 10px; color: var(--muted); font-size: 13px; }
+  .try .row { display: flex; gap: 10px; }
+  .try a { flex: 1; text-decoration: none; text-align: center; padding: 10px; border-radius: 10px;
+           border: 1px solid var(--line); color: var(--ink); font-weight: 600; font-size: 14px; }
+  .try a:hover { border-color: var(--brand); color: var(--brand); background: var(--brand-50); }
+</style>
+</head>
+<body>
+  <main class="card">
+    <div class="logo" aria-hidden="true">🗓</div>
+    <h1>Xếp lịch trực</h1>
+    <p class="sub">Khoa Nội</p>
+    <form onsubmit="event.preventDefault(); location.href='truong-khoa.html'">
+      <label for="u">Tài khoản</label>
+      <input id="u" autocomplete="username" placeholder="vd: lan.nguyen">
+      <label for="p">Mật khẩu</label>
+      <input id="p" type="password" autocomplete="current-password">
+      <button class="btn-primary btn-lg go">Đăng nhập</button>
+    </form>
+    <div class="try">
+      <p>Dùng thử không cần mật khẩu</p>
+      <div class="row">
+        <a href="truong-khoa.html">Trưởng khoa</a>
+        <a href="nhan-vien.html">Nhân viên</a>
+      </div>
+    </div>
+  </main>
+</body>
+</html>

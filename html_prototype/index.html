@@ -1,0 +1,128 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Xếp lịch trực: 3 hướng giao diện mới</title>
+<style>
+:root{--ink:#1F2328;--ink2:#555E68;--ink3:#6E7781;--line:#E1E4E8;--soft:#F6F7F9;--link:#1F5FBF}
+*{box-sizing:border-box}
+body{margin:0;font-family:system-ui,"Segoe UI",Roboto,sans-serif;font-size:16px;line-height:1.6;color:var(--ink);background:#fff}
+a{color:var(--link)}
+:focus-visible{outline:3px solid var(--link);outline-offset:2px}
+.wrap{max-width:1160px;margin:0 auto;padding:48px 24px 72px}
+h1{font-size:34px;line-height:1.2;margin:0 0 10px;letter-spacing:-.01em}
+h2{font-size:22px;margin:56px 0 6px}
+.lead{color:var(--ink2);max-width:72ch;margin:0}
+.keep{margin-top:20px;display:flex;gap:14px;align-items:flex-start;background:var(--soft);border-radius:10px;padding:14px 18px;max-width:860px;font-size:15px}
+.keep .sw{display:flex;gap:3px;flex:none;margin-top:5px}
+.keep .sw i{width:16px;height:16px;border:1px solid #999}
+.vers{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:20px;margin-top:20px}
+@media (max-width:960px){.vers{grid-template-columns:1fr}}
+.ver{border:1px solid var(--line);border-radius:12px;overflow:hidden;display:flex;flex-direction:column}
+.ver .band{height:84px;display:grid}
+.ver .body{padding:18px 20px 20px;display:flex;flex-direction:column;gap:10px;flex:1}
+.ver h3{margin:0;font-size:20px}
+.ver p{margin:0;color:var(--ink2);font-size:15px}
+.ver dl{display:grid;grid-template-columns:96px 1fr;gap:4px 10px;margin:4px 0 6px;font-size:14px}
+.ver dt{color:var(--ink3)}
+.ver dd{margin:0}
+.ver .go{margin-top:auto;display:inline-flex;align-items:center;justify-content:center;min-height:44px;border-radius:8px;color:#fff;font-weight:600;text-decoration:none}
+.v1 .band{grid-template-columns:1fr 3fr;background:#EDF2F4}.v1 .band span:first-child{background:#fff;border-right:1px solid #D5DFE4}.v1 .band span:last-child{background:linear-gradient(#EDF2F4 0 40%,#2E6E8E 40% 55%,#EDF2F4 55%)}
+.v2 .band{grid-template-rows:1fr 26px;background:#252C63}.v2 .band span:last-child{background:#fff;box-shadow:inset 0 -3px 0 #F2B636}
+.v3 .band{grid-template-columns:44px 1fr;background:#F3F7FB}.v3 .band span:first-child{background:linear-gradient(160deg,#008CA8,#0068AB)}.v3 .band span:last-child{background:linear-gradient(90deg,#fff 0 38%,#E5F1F9 38% 39%,#fff 39%);box-shadow:inset 0 -3px 0 #51BE9D}
+.v1 .go{background:#2E6E8E}.v2 .go{background:#252C63}.v3 .go{background:#0076C0}
+.flows{display:grid;gap:18px;margin-top:20px}
+.flow{border:1px solid var(--line);border-radius:12px;padding:18px 20px}
+.flow h3{margin:0 0 2px;font-size:17px}
+.flow > p{margin:0 0 14px;color:var(--ink2);font-size:14px}
+.steps{display:flex;flex-wrap:wrap;align-items:center;list-style:none;margin:0;padding:0;row-gap:10px}
+.steps li{display:flex;align-items:center}
+.steps li + li::before{content:"";width:26px;height:2px;background:#B8BFC7;margin:0 2px}
+.node{border:1px solid #C9CFD6;border-radius:8px;padding:7px 12px;font-size:14px;background:#fff;min-height:42px;display:flex;flex-direction:column;justify-content:center}
+.node small{color:var(--ink3);font-size:12px}
+.node.key{border-color:#217346;box-shadow:inset 0 0 0 1px #217346}
+.branch{display:flex;flex-direction:column;gap:6px;padding-left:10px;border-left:2px solid #B8BFC7;margin-left:2px}
+.branch .node{min-height:34px;padding:4px 10px}
+@media (max-width:700px){.steps{flex-direction:column;align-items:flex-start}.steps li{flex-direction:column;align-items:flex-start}.steps li + li::before{width:2px;height:14px;margin:2px 0 2px 18px}}
+.screens{width:100%;border-collapse:collapse;margin-top:16px;font-size:15px}
+.screens th,.screens td{text-align:left;padding:9px 12px;border-bottom:1px solid var(--line)}
+.screens th{font-size:13px;color:var(--ink3);font-weight:600}
+.screens td.grp{background:var(--soft);font-weight:600;font-size:14px}
+.screens td small{color:var(--ink3)}
+.tbl-wrap{overflow-x:auto}
+ul.notes{max-width:80ch;padding-left:20px}
+ul.notes li{margin-bottom:6px}
+footer{margin-top:56px;color:var(--ink3);font-size:14px;border-top:1px solid var(--line);padding-top:16px}
+</style>
+</head>
+<body>
+<main class="wrap">
+  <h1>Xếp lịch trực: 3 hướng giao diện mới</h1>
+  <p class="lead">Bản xem thử cho app SC-04. Bấm được để chuyển màn, mở hộp thoại, đổi tab, nhưng không lưu gì. Toàn bộ dữ liệu sinh từ code của app (dữ liệu demo giả lập): cùng tài khoản demo, cùng mã nhân viên, cùng kỳ lịch, cùng kết quả kiểm tra quy tắc như bản Streamlit.</p>
+  <div class="keep"><span class="sw" aria-hidden="true"><i style="background:#BDE5EA"></i><i style="background:#70AD47"></i><i style="background:#B4A7E5"></i><i style="background:#5BC0DE"></i><i style="background:#FFE699"></i></span>
+    <span>Cả 3 bản dùng đúng bảng sửa lịch kiểu Excel của app (file <code>app/grid/roster_grid.js</code> chạy y nguyên): thanh mã ca, tô màu ghi chú, kéo chọn, chép dán, hoàn tác, góc đỏ cho ô lỗi. Ba bản chỉ khác phần xung quanh: đăng nhập, chọn khoa, điều hướng, trang chủ và màu chữ.</span></div>
+
+  <h2>Ba bản</h2>
+  <p class="lead">Mỗi bản có cách điều hướng và trang chủ khác nhau. Trang chủ thêm một phần tóm tắt ở trên, bên dưới vẫn đủ nội dung như trang tương ứng của app.</p>
+  <div class="vers">
+    <article class="ver v1"><div class="band" aria-hidden="true"><span></span><span></span></div><div class="body">
+      <h3>1. Phòng điều dưỡng</h3>
+      <p>Gần với app hiện tại nhất. Trang chủ người xếp lịch hiện các bước của kỳ đang xếp và việc đang chờ.</p>
+      <dl><dt>Điều hướng</dt><dd>Thanh bên trái, như app hiện tại</dd><dt>Trang chủ</dt><dd>Các bước của kỳ, việc chờ duyệt</dd><dt>Màu, chữ</dt><dd>Xanh áo blouse, Be Vietnam Pro</dd></dl>
+      <a class="go" href="1-phong-dieu-duong/">Mở bản 1</a></div></article>
+    <article class="ver v2"><div class="band" aria-hidden="true"><span></span><span></span></div><div class="body">
+      <h3>2. Ngày và đêm</h3>
+      <p>Xoay quanh hai lần giao ca. Người xếp lịch thấy ngay hôm nay ai trực ngày, ai trực đêm. Nhân viên thấy tuần của mình theo trục 24 giờ.</p>
+      <dl><dt>Điều hướng</dt><dd>Tab ngang trên cùng</dd><dt>Trang chủ</dt><dd>Hôm nay ai trực, tuần của tôi</dd><dt>Màu, chữ</dt><dd>Chàm đêm và vàng ngày, Lexend</dd></dl>
+      <a class="go" href="2-ngay-va-dem/">Mở bản 2</a></div></article>
+    <article class="ver v3"><div class="band" aria-hidden="true"><span></span><span></span></div><div class="body">
+      <h3>3. Hộp việc, màu Vinmec</h3>
+      <p>Lỗi lịch, yêu cầu nghỉ, đổi ca, ca trống gom vào một danh sách, bấm từng việc để xử lý. Màu lấy từ CSS của vinmec.com, chữ Inter như trang Vinmec.</p>
+      <dl><dt>Điều hướng</dt><dd>Thanh biểu tượng dọc</dd><dt>Trang chủ</dt><dd>Danh sách việc và chi tiết</dd><dt>Màu, chữ</dt><dd>#0076C0, #008CA8 → #0068AB, #51BE9D, Inter</dd></dl>
+      <a class="go" href="3-hop-viec/">Mở bản 3</a></div></article>
+  </div>
+
+  <h2>Luồng sử dụng</h2>
+  <p class="lead">Giống app hiện tại. Ô viền xanh lá là bảng lịch kiểu Excel.</p>
+  <div class="flows">
+    <section class="flow"><h3>Người xếp lịch</h3><p>Tài khoản demo xeplich.demo, ddt.demo, tk.demo, ddk.demo, bs.demo, ds.demo.</p>
+      <ol class="steps"><li><span class="node">Đăng nhập</span></li><li><span class="node">Chọn khoa<small>bước 1/2</small></span></li><li><span class="node">Chọn lịch<small>Điều dưỡng, Bác sĩ, Dược sĩ</small></span></li><li><span class="node">Các kỳ lịch<small>tạo kỳ mới</small></span></li><li><span class="node key">Xếp / sửa lịch<small>máy xếp, sửa, kiểm tra quy tắc</small></span></li><li><span class="node">Chốt lịch</span></li>
+        <li><span class="branch"><span class="node">Điều chỉnh sau chốt (6 tab)</span><span class="node">Yêu cầu nghỉ chờ duyệt</span><span class="node">Giờ thừa, nghỉ bù</span><span class="node">Nhân sự · Nhập / xuất Excel · Điều kiện</span></span></li></ol></section>
+    <section class="flow"><h3>Nhân viên y tế</h3><p>Tài khoản demo nv3.demo, nv6.demo, nv9.demo, nv12.demo (Khoa Sản · Điều dưỡng), bs3.demo (Khoa Sản · Bác sĩ).</p>
+      <ol class="steps"><li><span class="node">Đăng nhập</span></li><li><span class="node">Lịch của tôi</span></li><li><span class="branch"><span class="node">Xin nghỉ</span><span class="node">Đổi ca với đồng nghiệp</span><span class="node">Nguyện vọng ca</span></span></li><li><span class="node">Đồng nghiệp đồng ý (đổi ca)</span></li><li><span class="node">Người xếp lịch duyệt</span></li><li><span class="node">Thông báo, lịch cập nhật</span></li></ol></section>
+    <section class="flow"><h3>Quản trị</h3><p>Tài khoản demo admin.demo.</p>
+      <ol class="steps"><li><span class="node">Đăng nhập</span></li><li><span class="node">Các khoa</span></li><li><span class="branch"><span class="node">Tài khoản</span><span class="node">Gán vai trò</span><span class="node">Sao lưu dữ liệu</span></span></li></ol></section>
+  </div>
+
+  <h2>Xem nhanh từng màn</h2>
+  <p class="lead">Mở thẳng một màn ở bản bạn muốn, đã đăng nhập sẵn bằng tài khoản demo phù hợp.</p>
+  <div class="tbl-wrap"><table class="screens" id="screens"><thead><tr><th>Màn hình</th><th>Tài khoản</th><th>Bản 1</th><th>Bản 2</th><th>Bản 3</th></tr></thead><tbody></tbody></table></div>
+
+  <h2>Khác với app thật</h2>
+  <p class="lead">Danh sách đầy đủ ở <a href="TINH_NANG.md">TINH_NANG.md</a>. Tóm tắt:</p>
+  <ul class="notes">
+    <li>Không lưu gì. Nút ghi dữ liệu (Duyệt, Lưu nháp, Chốt lịch, Tạo kỳ…) chỉ hiện thông báo app thật sẽ làm gì. Không tải được file.</li>
+    <li>Bảng sửa lịch sửa được ô ngay trong trình duyệt, nhưng phần Kiểm tra quy tắc, Thống kê, số liệu ở trên không tính lại theo ô vừa sửa.</li>
+    <li>“Xếp lịch giúp tôi” hiện kết quả của một lần chạy bộ giải thật lúc tạo dữ liệu, không chạy lại.</li>
+    <li>Một số ô chọn (người thay, ngày nhận lại ca…) có danh sách đúng như app cho lựa chọn đầu tiên; đổi lựa chọn không tính lại danh sách phía sau.</li>
+  </ul>
+
+  <footer>Dữ liệu sinh bằng <code>_build/export_data.py</code> (gọi app/domain.py, app/service.py, app/views.py, app/ui.py). Thư mục này là trang tĩnh: mở trực tiếp <code>index.html</code> hoặc đưa lên bất kỳ nơi chứa web tĩnh nào (GitHub Pages, Netlify).</footer>
+</main>
+<script>
+const V = ["1-phong-dieu-duong", "2-ngay-va-dem", "3-hop-viec"];
+const rows = [
+  ["Chung", [["Đăng nhập", "", "#/dang-nhap"], ["Chọn khoa, chọn lịch", "xeplich.demo", "#/chon-khoa"]]],
+  ["Người xếp lịch (Khoa Sản · Điều dưỡng)", [["Các kỳ lịch (trang chủ)", "xeplich.demo&d=san", "#/xep/ky-lich", "Mỗi bản một kiểu"], ["Xếp / sửa lịch", "xeplich.demo&d=san", "#/xep/xep-lich", "Bảng Excel của app"],
+    ["Điều chỉnh sau chốt", "xeplich.demo&d=san", "#/xep/sau-chot"], ["Yêu cầu nghỉ chờ duyệt", "xeplich.demo&d=san", "#/xep/nghi"], ["Giờ thừa, nghỉ bù", "xeplich.demo&d=san", "#/xep/gio-thua"],
+    ["Nhân sự", "xeplich.demo&d=san", "#/xep/nhan-su"], ["Nhập / xuất Excel", "xeplich.demo&d=san", "#/xep/excel"], ["Điều kiện xếp lịch", "xeplich.demo&d=san", "#/xep/dieu-kien"]]],
+  ["Nhân viên (NV3 · Điều dưỡng Khoa Sản)", [["Lịch của tôi (trang chủ)", "nv3.demo", "#/nv/lich-cua-toi", "Mỗi bản một kiểu"], ["Yêu cầu của tôi", "nv3.demo", "#/nv/yeu-cau"],
+    ["Lịch cả khoa", "nv3.demo", "#/nv/lich-ca-khoa"], ["Giờ, phép của tôi", "nv3.demo", "#/nv/gio-cua-toi"]]],
+  ["Quản trị", [["Các khoa", "admin.demo", "#/admin/khoa"], ["Tài khoản", "admin.demo", "#/admin/tai-khoan"], ["Gán vai trò", "admin.demo", "#/admin/gan-vai-tro"], ["Sao lưu dữ liệu", "admin.demo", "#/admin/du-lieu"]]],
+];
+document.querySelector("#screens tbody").innerHTML = rows.map(([g, list]) => `<tr><td class="grp" colspan="5">${g}</td></tr>` +
+  list.map(([t, as, h, note]) => `<tr><td>${t}${note ? ` <small>${note}</small>` : ""}</td><td><small>${as.split("&")[0] || "–"}</small></td>${V.map((v, k) => `<td><a href="${v}/${as ? "?as=" + as : ""}${h}" aria-label="${t}, bản ${k + 1}">Bản ${k + 1}</a></td>`).join("")}</tr>`).join("")).join("");
+</script>
+</body>
+</html>
